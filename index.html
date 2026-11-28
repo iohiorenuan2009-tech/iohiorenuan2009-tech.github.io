@@ -10,10 +10,11 @@
 :root{
   --bg:#f4f6f8; --card:#ffffff; --tx:#111827; --mu:#6b7280; --bd:#e5e7eb;
   --ac:#0f766e; --ac-soft:#ccfbf1; --ok:#15803d; --bad:#dc2626; --bad-soft:#fee2e2; --bar:#e5e7eb;
+  --warn:#b45309; --warn-soft:#fef3c7;
   --r:14px;
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#0f1115;--card:#171a21;--tx:#f1f5f9;--mu:#94a3b8;--bd:#262b36;--ac:#2dd4bf;--ac-soft:#123532;--ok:#4ade80;--bad:#f87171;--bad-soft:#3b1717;--bar:#262b36;color-scheme:dark}
+  :root{--bg:#0f1115;--card:#171a21;--tx:#f1f5f9;--mu:#94a3b8;--bd:#262b36;--ac:#2dd4bf;--ac-soft:#123532;--ok:#4ade80;--bad:#f87171;--bad-soft:#3b1717;--bar:#262b36;--warn:#fbbf24;--warn-soft:#3a2a0c;color-scheme:dark}
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -41,6 +42,7 @@ h2{font-size:15px;font-weight:600;margin:0}
 .big{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-top:6px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 20px;align-content:center}
 .stats b{display:block;font-size:18px;font-weight:600;margin-top:2px}
+.stats b.owe{color:var(--warn)}
 .bar{height:8px;background:var(--bar);border-radius:99px;overflow:hidden;margin:18px 0 6px}
 .bar i{display:block;height:100%;background:var(--ac);border-radius:99px;transition:width .4s}
 .pos{color:var(--ok)}
@@ -52,17 +54,20 @@ h2{font-size:15px;font-weight:600;margin:0}
 .left{font-size:32px;font-weight:700;margin:12px 0 0}
 .left small{font-size:13px;font-weight:500;color:var(--mu);margin-left:6px}
 .low{color:var(--bad)}
-.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mu);gap:8px}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:var(--mu);gap:4px 8px}
 .prod .bar{margin:14px 0 10px}
 
 /* Form */
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:end}
+.field.wide{grid-column:span 2}
+@media(max-width:420px){.field.wide{grid-column:span 1}}
 .field label{display:block;font-size:12px;color:var(--mu);font-weight:500;margin-bottom:6px}
 input,select,button{font:inherit;color:var(--tx);height:42px;border:1px solid var(--bd);border-radius:10px;padding:0 12px;background:var(--bg);width:100%}
 input:focus,select:focus{outline:2px solid var(--ac);outline-offset:-1px}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.seg button{cursor:pointer;font-weight:500;padding:0 8px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{cursor:pointer;font-weight:500;padding:0 6px;font-size:13px}
 .seg button.on{background:var(--ac-soft);border-color:var(--ac);color:var(--ac);font-weight:600}
+.seg button.later.on{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
 #msg{min-height:20px;font-size:13px;margin-top:14px}
 #msg.pos{color:var(--ok)}
 #msg.neg{color:var(--bad)}
@@ -74,9 +79,11 @@ input:focus,select:focus{outline:2px solid var(--ac);outline-offset:-1px}
 .btn.ghost{background:transparent;color:var(--tx)}
 .btn.restore{background:var(--ac-soft);border-color:var(--ac);color:var(--ac)}
 .btn.danger{background:transparent;border-color:var(--bd);color:var(--bad)}
+.btn.danger:disabled{opacity:.5;cursor:default}
 .btn.sm{height:30px;padding:0 10px;font-size:12px}
 .acts{display:inline-flex;gap:8px;justify-content:flex-end}
 .form .btn{height:42px;width:100%}
+select.sel-sm{height:30px;width:auto;font-size:12px;padding:0 8px}
 
 /* Tables */
 .wrap{overflow-x:auto}
@@ -85,6 +92,7 @@ th,td{padding:12px 8px;border-bottom:1px solid var(--bd);text-align:left;white-s
 th{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
 .n{text-align:right}
 .empty{color:var(--mu);text-align:center;padding:20px 0}
+.who{color:var(--mu);font-size:12px}
 
 /* Payment totals */
 .pm{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
@@ -96,6 +104,7 @@ details summary{cursor:pointer;list-style:none;display:flex;align-items:center;g
 details summary::-webkit-details-marker{display:none}
 details[open] > summary{margin-bottom:16px}
 .badge{background:var(--bar);color:var(--tx);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
 .trash-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px}
 
 /* Settings */
@@ -132,8 +141,10 @@ details[open] > summary{margin-bottom:16px}
     <div class="note" id="bar2note" style="margin-top:0"></div>
   </div>
   <div class="stats">
-    <div><div class="lbl">Money in</div><b id="rev">R0.00</b></div>
+    <div><div class="lbl">Money in (paid)</div><b id="rev">R0.00</b></div>
     <div><div class="lbl">Money spent</div><b id="sp">R0.00</b></div>
+    <div><div class="lbl">Owed to us (unpaid)</div><b id="owed" class="owe">R0.00</b></div>
+    <div><div class="lbl">People still owing</div><b id="owers">0</b></div>
     <div><div class="lbl">Revenue target</div><b id="tgt">R0.00</b></div>
     <div><div class="lbl">Still to collect</div><b id="tc">R0.00</b></div>
     <div><div class="lbl">Units sold</div><b id="us">0</b></div>
@@ -165,12 +176,17 @@ details[open] > summary{margin-bottom:16px}
         <option>Ezekiel</option>
       </select>
     </div>
-    <div class="field">
+    <div class="field wide">
       <label>Payment method</label>
       <div class="seg" id="pay">
         <button type="button" class="on" data-m="SnapScan">SnapScan</button>
         <button type="button" data-m="Bank transfer">Bank transfer</button>
+        <button type="button" class="later" data-m="Pay later">Pay later</button>
       </div>
+    </div>
+    <div class="field" id="whoBox" style="display:none">
+      <label for="who">Who took it?</label>
+      <input id="who" type="text" placeholder="Customer name" autocomplete="off">
     </div>
     <div class="field">
       <button class="btn primary" id="add">Add sale</button>
@@ -180,12 +196,27 @@ details[open] > summary{margin-bottom:16px}
 </section>
 
 <section class="card">
+  <div class="card-h"><h2>Taken, not yet paid</h2><span class="badge warn" id="ocount">0</span></div>
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Taken</th><th>Who</th><th>Product</th><th class="n">Qty</th><th class="n">Owes</th><th>Paid via</th><th class="n">Action</th>
+        </tr>
+      </thead>
+      <tbody id="owe"></tbody>
+    </table>
+  </div>
+  <p class="note">Stock is already deducted. Choose how they paid and tap Mark paid to move the sale into Paid sales and your profit.</p>
+</section>
+
+<section class="card">
   <div class="card-h"><h2>Money by payment method</h2></div>
   <div class="pm" id="pm"></div>
 </section>
 
 <section class="card">
-  <div class="card-h"><h2>Sales log</h2></div>
+  <div class="card-h"><h2>Paid sales</h2></div>
   <div class="wrap">
     <table>
       <thead>
@@ -205,7 +236,7 @@ details[open] > summary{margin-bottom:16px}
       <span class="badge" id="tcount">0</span>
     </summary>
     <div class="trash-top">
-      <span class="note" style="margin:0">Deleted sales are kept here. Restore them to put them back in the log, or delete them forever.</span>
+      <span class="note" style="margin:0">Deleted sales are kept here. Restore them to put them back, or delete them forever.</span>
       <button class="btn danger sm" data-act="empty" id="emptyTrash">Empty trash</button>
     </div>
     <div class="wrap">
@@ -257,12 +288,20 @@ function status(ok){
   s.className="pill "+(ok?"ok":"err");
   s.lastChild.textContent=ok?"Live · shared with the team":"Offline · retrying";
 }
+/* Stock: every sale counts, paid or not (the items have left) */
 function soldOf(id){var t=0;for(var k in sales)if(sales[k].pid===id)t+=sales[k].qty;return t}
+/* Money: only paid sales count (older sales have no paid flag and count as paid) */
+function paidOf(id){var t=0;for(var k in sales)if(sales[k].pid===id&&sales[k].paid!==false)t+=sales[k].qty;return t}
 function listOf(o){
   return Object.keys(o||{}).map(function(k){return Object.assign({key:k},o[k])}).sort(function(a,b){return b.ts-a.ts});
 }
 function fmtDate(ts){
   return new Date(ts).toLocaleString("en-ZA",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+}
+function clone(s){
+  var o={pid:s.pid,qty:s.qty,method:s.method||"",by:s.by||"",who:s.who||"",paid:s.paid!==false,ts:s.ts};
+  if(s.paidTs)o.paidTs=s.paidTs;
+  return o;
 }
 
 function load(){
@@ -293,17 +332,27 @@ function render(){
   if(cur)sel.value=cur;
 
   ids.forEach(function(id){
-    var p=cfg.products[id],s=soldOf(id),l=p.stock-s;
-    rev+=s*p.price;us+=s;ul+=l;pot+=p.stock*p.price;
+    var p=cfg.products[id],s=soldOf(id),l=p.stock-s,pr=paidOf(id);
+    rev+=pr*p.price;us+=s;ul+=l;pot+=p.stock*p.price;
     var pct=p.stock?100*s/p.stock:0;
     html+='<div class="card prod">'+
       '<h3>'+esc(p.name)+'</h3>'+
       '<div class="left '+(l<=5?"low":"")+'">'+l+'<small>left</small></div>'+
       '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
-      '<div class="meta"><span>'+s+' sold · '+R(s*p.price)+'</span><span>'+p.stock+' bought · '+R(p.price)+' each</span></div>'+
+      '<div class="meta"><span>'+s+' sold · '+R(pr*p.price)+' paid</span><span>'+p.stock+' bought · '+R(p.price)+' each</span></div>'+
     '</div>';
   });
   $("prods").innerHTML=html;
+
+  var all=listOf(sales);
+  var live=all.filter(function(s){return s.paid!==false});
+  var ow=all.filter(function(s){return s.paid===false}).reverse();
+  var owedAmt=0,names={};
+  ow.forEach(function(s){
+    var p=cfg.products[s.pid];
+    if(p)owedAmt+=s.qty*p.price;
+    names[(s.who||"?").toLowerCase()]=1;
+  });
 
   var sp=cfg.spent,net=rev-sp,tax=net>0?net*0.1:0,ptax=pot-sp>0?(pot-sp)*0.1:0;
   $("net").textContent=R(net);
@@ -312,6 +361,8 @@ function render(){
   $("be").textContent=R(Math.max(0,sp-rev));
   $("rev").textContent=R(rev);
   $("sp").textContent=R(sp);
+  $("owed").textContent=R(owedAmt);
+  $("owers").textContent=Object.keys(names).length;
   $("us").textContent=us;
   $("ul").textContent=ul;
   $("pot").textContent=R(pot-sp);
@@ -327,7 +378,6 @@ function render(){
   $("bar2").style.width=tp+"%";
   $("bar2note").textContent=Math.round(tp)+"% of the "+R(pot)+" target collected · "+Math.round(up)+"% of stock sold (goal: 80%)";
 
-  var live=listOf(sales);
   var pm="";
   ["SnapScan","Bank transfer"].forEach(function(m){
     var a=0,n=0;
@@ -338,29 +388,51 @@ function render(){
   });
   $("pm").innerHTML=pm;
 
-  $("log").innerHTML=live.length?live.map(function(s){
+  /* Taken, not yet paid (keep any payment method the user has already picked) */
+  var keep={};
+  document.querySelectorAll("#owe select").forEach(function(x){keep[x.id]=x.value});
+  $("ocount").textContent=ow.length;
+  $("owe").innerHTML=ow.length?ow.map(function(s){
     var p=cfg.products[s.pid]||{name:"?",price:0};
     return "<tr>"+
       "<td>"+fmtDate(s.ts)+"</td>"+
+      "<td><b>"+esc(s.who||"?")+"</b></td>"+
       "<td>"+esc(p.name)+"</td>"+
+      '<td class="n">'+s.qty+"</td>"+
+      '<td class="n">'+R(s.qty*p.price)+"</td>"+
+      '<td><select class="sel-sm" id="pm_'+s.key+'"><option>SnapScan</option><option>Bank transfer</option></select></td>'+
+      '<td class="n"><div class="acts">'+
+        '<button class="btn primary sm" data-act="paid" data-key="'+s.key+'">Mark paid</button>'+
+        '<button class="btn danger sm" data-act="trash" data-key="'+s.key+'">Delete</button>'+
+      "</div></td>"+
+    "</tr>";
+  }).join(""):'<tr><td colspan="7" class="empty">Nobody owes anything right now.</td></tr>';
+  for(var kk in keep){var el=$(kk);if(el)el.value=keep[kk]}
+
+  $("log").innerHTML=live.length?live.map(function(s){
+    var p=cfg.products[s.pid]||{name:"?",price:0};
+    return "<tr>"+
+      "<td>"+fmtDate(s.paidTs||s.ts)+"</td>"+
+      "<td>"+esc(p.name)+(s.who?' <span class="who">· '+esc(s.who)+"</span>":"")+"</td>"+
       '<td class="n">'+s.qty+"</td>"+
       "<td>"+esc(s.method)+"</td>"+
       "<td>"+esc(s.by||"")+"</td>"+
       '<td class="n">'+R(s.qty*p.price)+"</td>"+
       '<td class="n"><div class="acts"><button class="btn danger sm" data-act="trash" data-key="'+s.key+'">Delete</button></div></td>'+
     "</tr>";
-  }).join(""):'<tr><td colspan="7" class="empty">No sales yet.</td></tr>';
+  }).join(""):'<tr><td colspan="7" class="empty">No paid sales yet.</td></tr>';
 
   var dead=listOf(trash);
   $("tcount").textContent=dead.length;
   $("emptyTrash").disabled=!dead.length;
   $("tlog").innerHTML=dead.length?dead.map(function(s){
     var p=cfg.products[s.pid]||{name:"?",price:0};
+    var unpaid=s.paid===false;
     return "<tr>"+
       "<td>"+fmtDate(s.deletedAt||s.ts)+"</td>"+
-      "<td>"+esc(p.name)+"</td>"+
+      "<td>"+esc(p.name)+(s.who?' <span class="who">· '+esc(s.who)+"</span>":"")+(unpaid?' <span class="who">(unpaid)</span>':"")+"</td>"+
       '<td class="n">'+s.qty+"</td>"+
-      "<td>"+esc(s.method)+"</td>"+
+      "<td>"+esc(s.method||"Pay later")+"</td>"+
       "<td>"+esc(s.by||"")+"</td>"+
       '<td class="n">'+R(s.qty*p.price)+"</td>"+
       '<td class="n"><div class="acts">'+
@@ -385,11 +457,12 @@ function moveToTrash(k){
   var s=sales[k];if(!s)return;
   var body={};
   body["sales/"+k]=null;
-  body["trash/"+k]={pid:s.pid,qty:s.qty,method:s.method,by:s.by||"",ts:s.ts,deletedAt:Date.now()};
+  var t=clone(s);t.deletedAt=Date.now();
+  body["trash/"+k]=t;
   api("/","PATCH",body).then(load).catch(function(){status(false)});
 }
 
-/* Put a sale back in the log, if there is still stock for it */
+/* Put a sale back, if there is still stock for it */
 function restore(k){
   var t=trash[k];if(!t)return;
   var p=cfg.products[t.pid],m=$("msg");
@@ -400,7 +473,7 @@ function restore(k){
   }
   var body={};
   body["trash/"+k]=null;
-  body["sales/"+k]={pid:t.pid,qty:t.qty,method:t.method,by:t.by||"",ts:t.ts};
+  body["sales/"+k]=clone(t);
   api("/","PATCH",body).then(function(){
     m.textContent="Sale restored.";m.className="pos";return load();
   }).catch(function(){status(false)});
@@ -409,6 +482,7 @@ function restore(k){
 document.querySelectorAll("#pay button").forEach(function(b){
   b.onclick=function(){
     method=b.dataset.m;
+    $("whoBox").style.display=method==="Pay later"?"block":"none";
     document.querySelectorAll("#pay button").forEach(function(x){x.classList.toggle("on",x===b)});
   };
 });
@@ -423,10 +497,12 @@ $("add").onclick=function(){
   if(!q||q<1){m.textContent="Enter how many were sold.";m.className="neg";return}
   var l=p.stock-soldOf(id);
   if(q>l){m.textContent="Only "+l+" "+p.name+" left in stock.";m.className="neg";return}
+  var later=method==="Pay later",who=$("who").value.trim();
+  if(later&&!who){m.textContent="Enter who took it.";m.className="neg";return}
   $("add").disabled=true;
-  api("/sales","POST",{pid:id,qty:q,method:method,by:$("by").value,ts:Date.now()}).then(function(){
-    $("qty").value=1;
-    m.textContent="Added: "+q+" × "+p.name+" via "+method+" ("+R(q*p.price)+").";
+  api("/sales","POST",{pid:id,qty:q,method:later?"":method,paid:!later,who:later?who:"",by:$("by").value,ts:Date.now()}).then(function(){
+    $("qty").value=1;$("who").value="";
+    m.textContent=later?who+" took "+q+" × "+p.name+" ("+R(q*p.price)+" owed).":"Added: "+q+" × "+p.name+" via "+method+" ("+R(q*p.price)+").";
     m.className="pos";
     return load();
   }).catch(function(){
@@ -439,7 +515,11 @@ document.addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest("[data-act]");
   if(!b||b.disabled)return;
   var a=b.dataset.act,k=b.dataset.key;
-  if(a==="trash"){
+  if(a==="paid"){
+    var pm=$("pm_"+k).value;
+    b.disabled=true;
+    api("/sales/"+k,"PATCH",{paid:true,method:pm,paidTs:Date.now()}).then(load).catch(function(){status(false);b.disabled=false});
+  }else if(a==="trash"){
     if(confirm("Move this sale to Deleted sales?"))moveToTrash(k);
   }else if(a==="restore"){
     restore(k);
